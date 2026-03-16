@@ -1,0 +1,10 @@
+{
+    "source": "chainhub_veo",
+    "model": "veo_3_1-fast",
+    "aspect_ratio": "9:16",
+    "resolution": "720p",
+    "enhance_prompt": true,
+    "enable_upsample": true,
+    "max_images": 1,
+    "description": "Veo 3.1 Fast - Standard (1 image, portrait 9:16)"
+}

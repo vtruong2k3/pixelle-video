@@ -298,11 +298,18 @@ def render_advanced_settings():
                 
                 chainhub_config = config_manager.get_chainhub_config()
                 chainhub_api_key = st.text_input(
-                    "Chainhub API Key",
+                    "Chainhub API Key (Image Gen)",
                     value=chainhub_config.get("chainhub_api_key", ""),
                     type="password",
-                    help="Enter your Chainhub API token over here. Leave blank if not used.",
+                    help="API key for generate.chainhub.tech (image generation). Leave blank if not used.",
                     key="chainhub_api_key_input"
+                )
+                veo_api_key = st.text_input(
+                    "Veo API Key (Video Gen) 🎥",
+                    value=chainhub_config.get("veo_api_key", ""),
+                    type="password",
+                    help="API key for api.chainhub.tech (Veo 3.1 video generation). Different from Image Gen key.",
+                    key="veo_api_key_input"
                 )
                 
         # ====================================================================
@@ -334,7 +341,8 @@ def render_advanced_settings():
                     # Only save to file if LLM config is valid
                     if llm_api_key and llm_base_url and llm_model:
                         if 'chainhub_api_key' in locals():
-                            config_manager.set_chainhub_config(chainhub_api_key)
+                            veo_key = veo_api_key if 'veo_api_key' in locals() else None
+                            config_manager.set_chainhub_config(chainhub_api_key, veo_api_key=veo_key)
                         
                         config_manager.save()
                         st.success(tr("status.config_saved"))

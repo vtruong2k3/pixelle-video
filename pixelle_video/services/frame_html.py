@@ -349,6 +349,10 @@ class HTMLFrameGenerator:
             '/usr/local/bin/chromium',
         ]
         
+        import glob
+        playwright_paths = glob.glob(os.path.expanduser('~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome'))
+        candidates.extend(playwright_paths)
+        
         # Check each candidate
         for path in candidates:
             if os.path.exists(path) and os.access(path, os.X_OK):
@@ -380,7 +384,7 @@ class HTMLFrameGenerator:
         )
         return None
     
-    def _ensure_hti(self, width: int, height: int):
+    def _ensure_hti(self, width: int, height: int, output_dir: Optional[str] = None):
         """Lazily initialize Html2Image instance"""
         if self.hti is None:
             # Configure Chrome flags for Linux headless environment
@@ -417,6 +421,13 @@ class HTMLFrameGenerator:
             
             if browser_path:
                 kwargs['browser_executable'] = browser_path
+
+            # IMPORTANT FIX: Snap Chromium's AppArmor sandbox blocks access to /tmp,
+            # so html2image's temp HTML file becomes invisible to Chrome → ERR_FILE_NOT_FOUND.
+            # Fix: use output_dir (inside the workspace) as temp_path so Snap can read the file.
+            if output_dir:
+                kwargs['temp_path'] = output_dir
+                logger.debug(f"Using output_dir as temp_path to bypass Snap Chromium sandbox: {output_dir}")
             
             self.hti = Html2Image(**kwargs)
             
@@ -495,7 +506,11 @@ class HTMLFrameGenerator:
         output_dir = os.path.dirname(output_path)
         
         # Ensure Html2Image is initialized with template's size
-        self._ensure_hti(self.width, self.height)
+        # Pass output_dir so temp_path is set to the workspace dir (fixes Snap Chromium ERR_FILE_NOT_FOUND)
+        self._ensure_hti(self.width, self.height, output_dir=output_dir)
+        
+        # Point html2image output to the correct directory for this frame
+        self.hti.output_path = output_dir
         
         # Render HTML to image
         logger.debug(f"Rendering HTML template to {output_path} (size: {self.width}x{self.height})")
@@ -505,11 +520,7 @@ class HTMLFrameGenerator:
                 save_as=output_filename
             )
             
-            # html2image saves to current directory by default, move to target directory
-            import shutil
-            temp_file = os.path.join(os.getcwd(), output_filename)
-            if os.path.exists(temp_file) and temp_file != output_path:
-                shutil.move(temp_file, output_path)
+            # html2image saves to output_path (output_dir), which is already the correct location
             
             # Workaround: Crop image to remove extra height added to compensate for Chromium bug
             # Chromium screenshots are cropped at the bottom, so we render with extra height

@@ -90,7 +90,8 @@ class TemplateConfig(BaseModel):
 
 class ChainhubConfig(BaseModel):
     """Chainhub Tech API configuration"""
-    api_key: str = Field(default="", description="Chainhub API Key")
+    api_key: str = Field(default="", description="Chainhub API Key (image gen: generate.chainhub.tech)")
+    veo_api_key: str = Field(default="", description="Chainhub Veo API Key (video gen: api.chainhub.tech)")
 
 class PixelleVideoConfig(BaseModel):
     """Pixelle-Video main configuration"""

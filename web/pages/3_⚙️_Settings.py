@@ -342,11 +342,18 @@ def main():
         )
         chainhub_config = config_manager.get_chainhub_config()
         chainhub_api_key = st.text_input(
-            "Chainhub API Key",
+            "Chainhub API Key (Image Gen)",
             value=chainhub_config.get("chainhub_api_key", ""),
             type="password",
-            help="Enter your Chainhub API token. Leave blank if not used.",
+            help="API key for generate.chainhub.tech (image generation). Leave blank if not used.",
             key="settings_chainhub_api_key",
+        )
+        veo_api_key = st.text_input(
+            "Veo API Key (Video Gen) 🎥",
+            value=chainhub_config.get("veo_api_key", ""),
+            type="password",
+            help="API key for api.chainhub.tech (Veo 3.1 video generation). Different from Image Gen key.",
+            key="settings_veo_api_key",
         )
         st.markdown("</div>", unsafe_allow_html=True)
 
@@ -355,7 +362,7 @@ def main():
         with col1:
             if st.button("💾 Save Chainhub Config", type="primary", use_container_width=True, key="settings_save_chainhub"):
                 try:
-                    config_manager.set_chainhub_config(chainhub_api_key)
+                    config_manager.set_chainhub_config(chainhub_api_key, veo_api_key=veo_api_key)
                     config_manager.save()
                     st.success("✅ Chainhub configuration saved!")
                     safe_rerun()

@@ -1,0 +1,11 @@
+{
+    "name": "Sora-2 Storyboard (portrait)",
+    "description": "Generate multi-shot storyboard video using Sora-2. Use prompt format: Shot 1:\\nduration: 5sec\\nScene: description",
+    "source": "chainhub",
+    "model": "sora-2-all",
+    "orientation": "portrait",
+    "size": "large",
+    "watermark": false,
+    "max_images": 3,
+    "display_name": "🌀 Sora-2 Storyboard (up to 3 images, portrait)"
+}

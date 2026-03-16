@@ -149,15 +149,15 @@ class ConfigManager:
         """Get Chainhub configuration as dict"""
         return {
             "chainhub_api_key": self.config.chainhub.api_key,
+            "veo_api_key": self.config.chainhub.veo_api_key,
         }
         
-    def set_chainhub_config(self, api_key: str):
+    def set_chainhub_config(self, api_key: str, veo_api_key: Optional[str] = None):
         """Set Chainhub configuration"""
-        self.update({
-            "chainhub": {
-                "api_key": api_key,
-            }
-        })
+        updates: dict = {"api_key": api_key}
+        if veo_api_key is not None:
+            updates["veo_api_key"] = veo_api_key
+        self.update({"chainhub": updates})
     
     def set_comfyui_config(
         self, 

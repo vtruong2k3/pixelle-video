@@ -1,0 +1,12 @@
+{
+    "name": "Sora-2 Standard (15s, landscape)",
+    "description": "Generate 15s landscape video from image using Sora-2",
+    "source": "chainhub",
+    "model": "sora-2-all",
+    "orientation": "landscape",
+    "size": "large",
+    "duration": 15,
+    "watermark": false,
+    "max_images": 1,
+    "display_name": "🌀 Sora-2 Standard (1 image, landscape 15s)"
+}
